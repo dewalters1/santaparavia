@@ -1,0 +1,32 @@
+# ============================================================
+# /public_html/santaparavia.online/public/.htaccess
+# ============================================================
+
+# ── Deny access to sensitive file types ──────────────────────
+# Use Order/Deny instead of "Require all denied" — safer on GoDaddy LiteSpeed
+<FilesMatch "\.(env|log|sql|sh|bak|swp|ini)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# ── Rewrite all requests through index.php ────────────────────
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+# ── PHP settings ──────────────────────────────────────────────
+<IfModule mod_php.c>
+    php_flag  display_errors     Off
+    php_value upload_max_filesize 8M
+    php_value post_max_size       8M
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag  display_errors     Off
+    php_value upload_max_filesize 8M
+    php_value post_max_size       8M
+</IfModule>

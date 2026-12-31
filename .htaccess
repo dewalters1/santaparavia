@@ -1,0 +1,72 @@
+# ============================================================
+# /public_html/santaparavia.online/.htaccess
+#
+# Routes all web traffic into the public/ subfolder and denies
+# direct access to everything that must never be served.
+# ============================================================
+
+# ── Hard denials (apply even when mod_rewrite is unavailable) ────────────────
+# The rewrite rules below live inside <IfModule mod_rewrite.c>. If the module
+# is ever disabled, those rules silently vanish and the whole project tree —
+# including .env, logs and source — becomes browsable. These blocks do not
+# depend on mod_rewrite.
+
+# Dotfiles: .env, .git, .htpasswd, editor swap files, and so on.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Backups, dumps and stray editor/AI artefacts left in the tree.
+<FilesMatch "\.(env|ini|log|sql|sqlite|bak|old|orig|save|swp|swo|dist|lock|sh|tpl|phtml)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(composer\.(json|lock)|package(-lock)?\.json|error_log|php_errorlog|CHANGES\.md|README\.md)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "(-old[0-9]*|~|\.bak|\.backup|copy)\.[A-Za-z0-9]+$">
+    Require all denied
+</FilesMatch>
+
+# Files the public web genuinely needs from the document root.
+<FilesMatch "^(robots\.txt|sitemap\.xml|favicon\.ico|ads\.txt|manifest\.json)$">
+    Require all granted
+</FilesMatch>
+
+# Directory listings off everywhere.
+Options -Indexes
+
+# Never execute or serve anything from the writable/private directories.
+RedirectMatch 404 (?i)^/(app|cron|database|logs|vendor|uploads|cgi-bin|tests)(/|$)
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # Redirect www → non-www
+    RewriteCond %{HTTP_HOST} ^www\.santaparavia\.online$ [NC]
+    RewriteRule ^ https://santaparavia.online%{REQUEST_URI} [R=301,L]
+
+    # Block aggressive bots
+    RewriteCond %{HTTP_USER_AGENT} (AhrefsBot|SemrushBot|MJ12bot|PetalBot|Bytespider|360Spider|crawl) [NC]
+    RewriteRule .* - [F,L]
+
+    # Refuse requests for private paths before anything else can serve them.
+    RewriteRule ^(app|cron|database|logs|vendor|uploads|cgi-bin|tests)(/|$) - [F,L]
+    RewriteRule (^|/)\. - [F,L]
+
+    # Serve real files inside public/ directly (CSS, JS, images)
+    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f
+    RewriteRule ^(.*)$ public/$1 [L]
+
+    # Route all other requests to public/index.php
+    RewriteRule ^(.*)$ public/index.php [L,QSA]
+</IfModule>
+
+# ── If mod_rewrite is missing, serve nothing rather than the source tree ─────
+<IfModule !mod_rewrite.c>
+    DirectoryIndex disabled
+    RedirectMatch 503 ^/(?!public/).*$
+</IfModule>
+
+# PHP execution is disabled inside logs/ and uploads/ by the .htaccess file in
+# each of those directories — doing it here would disable the entire site.

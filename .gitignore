@@ -1,0 +1,19 @@
+# Comments start with a hash symbol
+# Ignore environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Ignore dependency folders
+vendor/
+uploads/
+
+# Ignore log files
+error_log
+*/error_log
+
+# Ignore tests directory
+tests/
+
+# Ignore .bak files
+*.bak

@@ -1,0 +1,14 @@
+# Deny all web access and PHP execution in this directory.
+Require all denied
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule .* - [F,L]
+</IfModule>
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8
+RemoveType .php .phtml
+AddType text/plain .php .phtml
+Options -Indexes -ExecCGI
